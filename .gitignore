@@ -1,5 +1,6 @@
 # JupyterLab checkpoints
 .ipynb_checkpoints/
+.virtual_documents/
 
 # Python caches and local environments
 __pycache__/
