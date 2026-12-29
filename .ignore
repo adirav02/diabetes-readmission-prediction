@@ -1,0 +1,29 @@
+# JupyterLab checkpoints
+.ipynb_checkpoints/
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.ipython/
+.jupyter/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.aws/
+
+# Local study data and generated exports
+/data/raw/
+/data/private/
+/data/processed/
+/outputs/
+
+# OS metadata
+.DS_Store
+Thumbs.db
