@@ -20,7 +20,9 @@ venv/
 .aws/
 
 # Local study data and generated exports
-/data/raw/
+/data/raw/*
+!/data/raw/diabetic_data.csv
+!/data/raw/IDS_mapping.csv
 /data/private/
 /data/processed/
 /outputs/

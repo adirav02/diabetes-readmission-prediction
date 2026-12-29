@@ -16,6 +16,8 @@ The UCI Diabetes 130-US Hospitals dataset covers inpatient care from 1999 to 200
 
 The binary target `readmitted_30` maps the source label `<30` to 1 and both `>30` and `NO` to 0. Thus the negative class includes later readmissions as well as encounters with no recorded readmission. The mapping follows the source categories exactly.
 
+The dataset is distributed under CC BY 4.0. Cite Clore, J., Cios, K., DeShazo, J., & Strack, B. (2014), *Diabetes 130-US Hospitals for Years 1999–2008*. [Dataset DOI](https://doi.org/10.24432/C5230J) · [License](https://creativecommons.org/licenses/by/4.0/)
+
 ## Completed methodology and findings
 
 The notebooks profiled the raw data, excluded encounters with six specified death or hospice discharge codes, constructed the binary target, and created patient-disjoint train, validation, and test sets. Raw profiling and cohort summaries used all eligible rows at their respective stages. Detailed comparisons by outcome used training encounters only. The prepared cohort has **99,343 encounters from 69,990 patients**, including **11,314 early readmissions (11.39% of encounters)**. [Methodology and split checks](#research-methodology)
@@ -42,13 +44,13 @@ In training data, the early-readmission rate rose from **8.68%** for encounters 
 | --- | --- |
 | [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb) | Raw data profiling and saved ID mapping display |
 | [`notebooks/02_data_proccessing.ipynb`](notebooks/02_data_proccessing.ipynb) | Cohort, target, splits, and focused EDA |
-| `data/raw/` | Local, Git-ignored UCI encounter and mapping CSVs |
+| `data/raw/` | UCI encounter and ID mapping CSVs |
 
 Tables and figures are embedded in the notebooks.
 
 ## Reproduction notes
 
-Saved outputs can be reviewed without running the notebooks. For a rerun, place `diabetic_data.csv` and `IDS_mapping.csv` in `data/raw/` from the UCI download. The saved notebooks use a Python 3 kernel with pandas, NumPy, Matplotlib, seaborn, and scikit-learn. The repository has no pinned dependency file.
+Saved outputs can be reviewed without running the notebooks. Both source CSVs are included in `data/raw/`. The saved notebooks use a Python 3 kernel with pandas, NumPy, Matplotlib, seaborn, and scikit-learn. The repository has no pinned dependency file.
 
 Run raw profiling before cohort preparation when following the research workflow. Each notebook reads the encounter CSV independently. The first expects the kernel working directory to be the repository root and the second expects `notebooks/`. A clean-kernel run of the first notebook also requires `mapping` to be loaded from `IDS_mapping.csv` into that kernel before the mapping display cell. Its initialization is absent from the notebook. The dimension and column-list cell prints a reference to `df.info` in place of a dtype and non-null summary. [UCI download](https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008)
 
