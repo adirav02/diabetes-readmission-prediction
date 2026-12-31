@@ -1,0 +1,4 @@
+Hypothesis,Test,Patients,Statistic,df,Raw p-value,Holm-adjusted p-value,Significant at 0.05,Effect size,Effect measure,Minimum expected count,Odds ratio contrast,Odds ratio,OR CI 95% lower,OR CI 95% upper
+Prior inpatient visits,Pearson chi-square,48992,952.078245169,3,4.47267880678e-206,1.34180364203e-205,True,0.139403518819,Cramér's V,98.9846097322,3+ vs. 0,4.91501592622,4.29921915612,5.61901607659
+HbA1c testing,Pearson chi-square,48992,16.1053420839,1,5.99147889852e-05,5.99147889852e-05,True,0.0181310264896,Cramér's V,648.115284128,Recorded test vs. No recorded test,0.826420361262,0.752850139708,0.90718003157
+Length of stay,Mann–Whitney U (two-sided),48992,91945601,,3.43284565963e-31,6.86569131926e-31,True,0.114506642183,Rank-biserial correlation,,,,,

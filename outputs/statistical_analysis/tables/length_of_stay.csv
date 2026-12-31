@@ -1,0 +1,3 @@
+Readmission status,Patients,Mean,SD,Min,Q1,Median,Q3,Max
+No early readmission,45354,4.24939365877,2.93439578776,1,2,3,6,14
+Early readmission,3638,4.80373831776,3.06809659329,1,2,4,7,14

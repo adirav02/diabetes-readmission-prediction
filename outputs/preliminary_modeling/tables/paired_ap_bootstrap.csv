@@ -1,0 +1,2 @@
+Comparator,Reference,AP difference,CI 95% lower,CI 95% upper,Validation patients,Bootstrap draws
+Random forest,Standard logistic regression,0.01103813123,0.0005573046607,0.02237819544,10499,1000

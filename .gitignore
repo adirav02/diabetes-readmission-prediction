@@ -25,7 +25,9 @@ venv/
 !/data/raw/IDS_mapping.csv
 /data/private/
 /data/processed/
-/outputs/
+/outputs/*
+!/outputs/statistical_analysis/
+!/outputs/preliminary_modeling/
 
 # OS metadata
 .DS_Store

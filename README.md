@@ -1,6 +1,6 @@
 # Predicting 30-Day Hospital Readmission in Patients with Diabetes
 
-**Current status:** Initial exploratory data analysis (EDA) completed. **Next step:** Hypothesis testing and statistical inference (not started).
+**Current status:** Statistical analysis and Stage 1 validation modeling are complete. The original test split is reserved for Stage 2. [Stage 1 findings](modeling_findings.md)
 
 ## Research problem
 
@@ -24,7 +24,7 @@ The notebooks profiled the raw data, excluded encounters with six specified deat
 
 Repeated encounters require grouping by patient for the split and appropriate handling in future inference. Other challenges include unequal class sizes, incomplete records, high-cardinality diagnosis codes, skewed utilization counts, possible feature dependence, and predictor availability at the intended prediction time. [Data dictionary and category mappings](#data-dictionary)
 
-In training data, the early-readmission rate rose from **8.68%** for encounters with zero previous inpatient admissions to **26.65%** for those with three or more. Encounters labeled **Not Tested** for HbA1c had an **11.81%** rate versus **9.56–9.71%** across documented result categories. These are unadjusted encounter-level patterns. Statistical significance, causality, and predictive performance have yet to be established. [Preliminary findings and limitations](#preliminary-findings)
+In the training sample of **48,992 patients** with one encounter each, early readmission rose from **5.83%** for zero previous inpatient visits to **23.33%** for three or more. Recorded HbA1c testing and length of stay showed smaller associations. All three tests were statistically significant after Holm correction. The comparisons are exploratory and unadjusted. [Statistical findings](statistical_findings.md)
 
 ## Roadmap
 
@@ -32,10 +32,10 @@ In training data, the early-readmission rate rose from **8.68%** for encounters 
 - [x] Prepare the initial cohort, construct the target, and quantify class imbalance.
 - [x] Split by patient and verify split integrity.
 - [x] Complete initial training-set EDA and document descriptive findings.
-- [ ] **Next, hypothesis testing and statistical inference.** Specify hypotheses, account for patient clustering, and report effect sizes and confidence intervals. [Statistical plan](#statistical-plan)
-- [ ] Assess missingness, feature dependence and multicollinearity, and predictor timing. Design training-fitted encoding, imputation, and scaling or normalization where appropriate.
-- [ ] Train baselines and candidate models, assess imbalance strategies, and tune with validation data.
-- [ ] Evaluate discrimination, precision and recall, calibration, and thresholds. Compare models on the same held-out encounters with patient-aware uncertainty estimates.
+- [x] Test three exploratory associations using one encounter per training patient, report effect sizes and odds-ratio confidence intervals, and adjust p-values with Holm correction. [Statistical findings](statistical_findings.md)
+- [x] Audit predictors for use at discharge, fit preprocessing and four preliminary models on training encounters, and compare them on validation. [Stage 1 findings](modeling_findings.md)
+- [ ] Evaluate candidate improvements, calibration, and thresholds with patient-grouped development data.
+- [ ] Finalize the model and evaluate it on the original held-out test encounters with patient-aware uncertainty estimates.
 - [ ] Interpret model behavior and document generalizability, clinical implications, and final conclusions.
 
 ## Repository structure
@@ -44,15 +44,41 @@ In training data, the early-readmission rate rose from **8.68%** for encounters 
 | --- | --- |
 | [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb) | Raw data profiling and saved ID mapping display |
 | [`notebooks/02_data_proccessing.ipynb`](notebooks/02_data_proccessing.ipynb) | Cohort, target, splits, and focused EDA |
+| [`notebooks/03_statistical_analysis.ipynb`](notebooks/03_statistical_analysis.ipynb) | Training sample, hypothesis tests, and figures |
+| [`statistical_findings.md`](statistical_findings.md) | Results, interpretation, limitations, and modeling recommendations |
+| [`outputs/statistical_analysis/`](outputs/statistical_analysis/) | Aggregate CSV tables and figures in PNG and PDF |
+| [`notebooks/04_preliminary_modeling.ipynb`](notebooks/04_preliminary_modeling.ipynb) | Discharge-time predictor audit, training pipelines, and validation comparisons |
+| [`modeling_findings.md`](modeling_findings.md) | Stage 1 validation results, interpretation, and Stage 2 priorities |
+| [`outputs/preliminary_modeling/`](outputs/preliminary_modeling/) | Validation metrics, patient bootstrap interval, and figures in PNG and PDF |
 | `data/raw/` | UCI encounter and ID mapping CSVs |
 
 Tables and figures are embedded in the notebooks.
 
 ## Reproduction notes
 
-Saved outputs can be reviewed without running the notebooks. Both source CSVs are included in `data/raw/`. The saved notebooks use a Python 3 kernel with pandas, NumPy, Matplotlib, seaborn, and scikit-learn. The repository has no pinned dependency file.
+Saved outputs can be reviewed without running the notebooks. Both source CSVs are included in `data/raw/`.
+
+The statistical notebook runs independently from a Python 3 kernel, tested with Python 3.14. From the repository root, run the commands below in the Python environment you want to use for the notebook.
+
+```bash
+python -m pip install -r requirements-statistical.txt
+python -m nbconvert --to notebook --execute --inplace notebooks/03_statistical_analysis.ipynb
+```
+
+The notebook verifies and uses `data/processed/statistical_base.parquet` when available. Otherwise, it reconstructs the training data from the source CSV with the original cohort rules and patient split. Interactive runs support the repository root and `notebooks/` as kernel working directories.
 
 Run raw profiling before cohort preparation when following the research workflow. Each notebook reads the encounter CSV independently. The first expects the kernel working directory to be the repository root and the second expects `notebooks/`. A clean-kernel run of the first notebook also requires `mapping` to be loaded from `IDS_mapping.csv` into that kernel before the mapping display cell. Its initialization is absent from the notebook. The dimension and column-list cell prints a reference to `df.info` in place of a dtype and non-null summary. [UCI download](https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008)
+
+### Stage 1 modeling
+
+From the repository root, install the existing pinned dependencies into your notebook environment and execute the modeling notebook with a fresh Python 3 kernel. The notebook was verified with Python 3.14.
+
+```bash
+python -m pip install -r requirements-statistical.txt
+python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=300 notebooks/04_preliminary_modeling.ipynb
+```
+
+The notebook recreates the split from the raw CSV, checks training rows against the statistical Parquet export when present, and runs independently of the preceding notebooks. Interactive runs support the repository root and `notebooks/` as kernel working directories. Each run regenerates the findings report and aggregate outputs.
 
 ## Research methodology
 
@@ -76,13 +102,13 @@ The notebook builds the candidate feature matrix by excluding `readmitted_30`, `
 | Validation | 15,022 | 10,499 | 11.39 |
 | Test | 14,851 | 10,499 | 11.11 |
 
-The saved checks confirm zero pairwise patient overlap, complete patient and row counts, and index alignment between features and labels. Grouping prevents cross-split reuse of a patient's encounters. It leaves within-patient dependence in each split. Removing the original outcome prevents direct label leakage. A predictor-availability audit still needs to establish the prediction time and check which variables are known by then. For example, length of stay and discharge disposition reflect the index visit through discharge.
+The saved checks confirm zero pairwise patient overlap, complete patient and row counts, and index alignment between features and labels. Grouping prevents cross-split reuse of a patient's encounters and leaves within-patient dependence in each split. Stage 1 predicts at discharge and uses eligible index-encounter summaries such as length of stay and discharge disposition. [Predictor audit and preprocessing](notebooks/04_preliminary_modeling.ipynb)
 
 ### Focused exploratory analysis
 
-The notebook copies the training features and attaches the training labels. Age, prior inpatient use, and HbA1c tables report encounter counts, positive counts, and the percentage positive per group. Grouped bar charts use the overall training rate as a reference. The numerical summary and boxplots describe four count or duration features by target class. The EDA groupings are temporary columns on the training copy. The notebooks have reached descriptive analysis. [Cohort and focused EDA notebook](notebooks/02_data_proccessing.ipynb)
+The preprocessing notebook copies the training features and attaches the training labels. Age, prior inpatient use, and HbA1c tables report encounter counts, positive counts, and the percentage positive per group. Grouped bar charts use the overall training rate as a reference. The numerical summary and boxplots describe four count or duration features by target class. The EDA groupings are temporary columns on the training copy. [Cohort and focused EDA notebook](notebooks/02_data_proccessing.ipynb)
 
-The held-out split supports a later evaluation on different patients from the same dataset. It does not establish performance on later years or other hospitals. Model preprocessing, including any data-driven feature selection, encoding, imputation, scaling, or normalization, remains planned and must be fitted on training data. [Preliminary findings](#preliminary-findings)
+Stage 1 fits preprocessing and models on the training split and compares them on the validation split. The test split supports a later evaluation on different patients from the same historical dataset. [Stage 1 findings](modeling_findings.md)
 
 ## Preliminary findings
 
@@ -127,7 +153,7 @@ All four means are higher in the early-readmission group. The hospital stay medi
 
 ### Interpretation limits
 
-The comparisons are unadjusted and reflect repeated encounters, unequal group sizes, and historical care patterns. Length of stay, medication counts, and diagnosis counts may reflect related aspects of case complexity, but their dependence has yet to be quantified. No formal tests, confidence intervals, adjusted effects, or model results are available. These patterns inform candidate hypotheses. [Planned statistical analysis](#statistical-plan)
+These encounter-level comparisons are unadjusted and reflect repeated encounters, unequal group sizes, and historical care patterns. Length of stay, medication counts, and diagnosis counts may reflect related aspects of case complexity. The follow-up hypothesis tests use one encounter per patient. [Statistical findings](statistical_findings.md)
 
 ## Data dictionary
 
@@ -164,13 +190,12 @@ The mapping includes explicit unknown, unavailable, and unmapped codes. They rem
 
 ## Statistical plan
 
-**Status:** Planned. Hypothesis testing is the next research phase.
+The exploratory hypothesis tests are complete. The analysis used one encounter per training patient, reported effect sizes and odds-ratio confidence intervals, and applied Holm correction across the three primary tests. [Statistical findings](statistical_findings.md)
 
-The training-set EDA suggests candidate questions about prior inpatient utilization, recorded HbA1c testing, and differences in stay duration and encounter counts by outcome. Specify each hypothesis, comparison, and estimand before running tests. For example, a planned utilization comparison could estimate the encounter-level difference in early-readmission rates between the 3+ and zero prior admission groups. Record that this candidate arose from exploration of the same training data when interpreting any follow-up analysis.
+The hypotheses about prior inpatient utilization, recorded HbA1c testing, and length of stay arose from exploration of the same training data. Further analysis can address dependence across repeated encounters and assess how the associations change after adjustment.
 
-- Choose the analysis unit and account for multiple encounters per patient. Consider patient-clustered standard errors or resampling entire patients while keeping their encounters together. Review group sizes, skew, and test assumptions before selecting methods.
-- Define which results are descriptive, which hypotheses will be tested, and the significance level and approach to multiple comparisons. Consider power and precision where relevant, particularly for sparse categories.
-- Report effect sizes such as absolute percentage-point differences and confidence intervals alongside any p-values. Consider clinical relevance separately from statistical significance. Assess confounding when planning adjusted estimates and interpret observational associations with appropriate caution.
+- For analyses that reuse repeated encounters, consider patient-clustered standard errors or resampling entire patients while keeping their encounters together.
+- Assess confounding when estimating adjusted associations. Consider clinical relevance separately from statistical significance.
 - Examine patterns of missingness, including the absence of documented HbA1c results. Assess feature dependence using methods appropriate to the data types and investigate multicollinearity before fitting adjusted models.
 - Keep evaluation splits reserved for their intended roles. Later model comparisons should use the same held-out observations, report uncertainty in performance differences, and account for patient clustering. Metrics should reflect the positive class imbalance and include precision and recall, discrimination, and calibration.
 
